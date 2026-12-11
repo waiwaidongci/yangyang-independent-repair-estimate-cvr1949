@@ -1,5 +1,6 @@
 """Wire the operator's actions to publication, input, and exposure transactions."""
-from . import dispatch, editions, events, live_sources, strategy
+from ..errors import ServiceError
+from . import dispatch, editions, events, handover, live_sources, strategy
 
 
 def configure(db):
@@ -7,10 +8,49 @@ def configure(db):
     live_sources.configure(db)
     dispatch.configure(db)
     events.configure(db)
+    handover.configure(db)
 
 
 def publish(db, data):
-    return editions.move(db, data, dispatch.gate if strategy.SHADOW else None)
+    handover_plan = data.get('handover')
+    if handover_plan is not None:
+        # Snapshot the publication request without the handover payload.
+        move_request = {key: value for key, value in data.items() if key != 'handover'}
+    else:
+        move_request = data
+    result = editions.move(db, move_request, dispatch.gate if strategy.SHADOW else None)
+    if not result['changed']:
+        return result
+    current = editions.active(db)
+    prior_epoch = result['epoch'] - 1
+    # The outgoing shift owns whatever receipts were handed to it (or born in
+    # its epoch when no earlier handover exists), so follow the ownership chain.
+    scopes = [row['scope'] for row in db.execute(
+        '''SELECT DISTINCT scope FROM handover WHERE epoch=?
+           UNION
+           SELECT DISTINCT scope FROM dispatch_receipt WHERE epoch=?
+             AND scope NOT IN (SELECT scope FROM handover WHERE epoch<=?)''',
+        (prior_epoch, prior_epoch, prior_epoch))]
+    entries = current['entries']
+    records = []
+    if handover_plan is not None:
+        scope = handover_plan.get('scope')
+        if scope not in scopes:
+            raise ServiceError(422, 'handover_scope_empty',
+                               'The handover scope has no receipts from the outgoing shift')
+        at = editions.integer(handover_plan.get('at', data['at']), 'at')
+        records.append(handover.apply(db, scope, at, result['epoch'], prior_epoch,
+                                      handover_plan, entries))
+    for scope in scopes:
+        if handover_plan is not None and scope == handover_plan.get('scope'):
+            continue
+        # Same counters under a renamed book keep every receipt automatically.
+        record = handover.apply(db, scope, data['at'], result['epoch'], prior_epoch,
+                                None, entries)
+        if record is not None:
+            records.append(record)
+    result['handovers'] = [record for record in records if record]
+    return result
 
 
 def diagnose(db, data):
@@ -65,6 +105,9 @@ ACTIONS = {
     'read-feedback-summary': lambda db, data: events.summary(db, data, strategy),
     'unresolved-feedback': lambda db, data: events.unresolved(db, data, strategy),
     'sample-outcomes': lambda db, data: events.sample(db, data, strategy),
+    'plan-intake-handover': handover.plan,
+    'read-intake-handover': handover.review,
+    'read-shift-intake': handover.current_shift,
 }
 if strategy.SHADOW:
     ACTIONS['mirror-search-query'] = lambda db, data: dispatch.mirror(db, data, strategy)

@@ -143,3 +143,51 @@ Content-Type: application/json
   "max_deposit": 50,
   "quantity": 1
 }
+
+###
+# Handover planning (read-only): balance the outgoing batch within a move budget.
+POST {{base}}/v1/actions/plan-intake-handover
+Content-Type: application/json
+
+{
+  "scope": "old-watch-counter",
+  "at": 110,
+  "max_moves": 2,
+  "counters": [
+    {"key": "general-estimate", "quota": 1},
+    {"key": "spring-specialist", "quota": 1}
+  ]
+}
+
+###
+# Publication carrying an explicit signed handover in the same transaction.
+POST {{base}}/v1/actions/publish-intake-offers
+Content-Type: application/json
+
+{
+  "edition": 2,
+  "epoch": 1,
+  "at": 200,
+  "handover": {
+    "scope": "old-watch-counter",
+    "at": 200,
+    "max_gap_points": 0,
+    "counters": [
+      {"key": "general-estimate", "quota": 1},
+      {"key": "spring-specialist", "quota": 1}
+    ],
+    "assignment": [
+      {"receipt": "result-1", "counter": "general-estimate"}
+    ]
+  }
+}
+
+###
+# Read the current shift's intake by counter, following handover ownership.
+POST {{base}}/v1/actions/read-shift-intake
+Content-Type: application/json
+
+{
+  "scope": "old-watch-counter",
+  "at": 210
+}
