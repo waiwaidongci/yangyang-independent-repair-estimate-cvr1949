@@ -1,0 +1,145 @@
+@base = http://127.0.0.1:20013
+
+GET {{base}}/health
+
+###
+
+GET {{base}}/v1/actions
+
+###
+
+# 1. Expected HTTP 200
+POST {{base}}/v1/actions/stage-watch-intake-offers
+Content-Type: application/json
+
+{
+  "name": "opening-edition",
+  "baseline": "general-estimate",
+  "ttl": 90,
+  "budget": 175,
+  "min_sample": 1,
+  "scope_floor": 1,
+  "holdout_bp": 0,
+  "entries": [
+    {
+      "key": "general-estimate",
+      "label": "general-estimate public output",
+      "skills": [
+        "manual",
+        "quartz"
+      ],
+      "shop": "barrel-lane",
+      "deposit": 20,
+      "slots": 3
+    },
+    {
+      "key": "spring-specialist",
+      "label": "spring-specialist public output",
+      "skills": [
+        "manual"
+      ],
+      "shop": "clock-alley",
+      "deposit": 30,
+      "slots": 5
+    },
+    {
+      "key": "partial-row"
+    }
+  ]
+}
+
+###
+
+# 2. Expected HTTP 200
+POST {{base}}/v1/actions/publish-intake-offers
+Content-Type: application/json
+
+{
+  "edition": 1,
+  "epoch": 0,
+  "at": 80
+}
+
+###
+
+# 3. Expected HTTP 200
+POST {{base}}/v1/actions/bind-receiving-register
+Content-Type: application/json
+
+{
+  "scope": "old-watch-counter",
+  "key": "general-estimate",
+  "expected_generation": 0,
+  "at": 90
+}
+
+###
+
+# 4. Expected HTTP 200
+POST {{base}}/v1/actions/import-estimate-cohorts
+Content-Type: application/json
+
+{
+  "scope": "old-watch-counter",
+  "key": "general-estimate",
+  "generation": 1,
+  "sequence": 1,
+  "schema": 1,
+  "at": 100,
+  "payload": {
+    "sent": 23,
+    "received": 9,
+    "declined": 8
+  }
+}
+
+###
+
+# 5. Expected HTTP 200
+POST {{base}}/v1/actions/bind-receiving-register
+Content-Type: application/json
+
+{
+  "scope": "old-watch-counter",
+  "key": "spring-specialist",
+  "expected_generation": 0,
+  "at": 90
+}
+
+###
+
+# 6. Expected HTTP 200
+POST {{base}}/v1/actions/import-estimate-cohorts
+Content-Type: application/json
+
+{
+  "scope": "old-watch-counter",
+  "key": "spring-specialist",
+  "generation": 1,
+  "sequence": 1,
+  "schema": 2,
+  "at": 100,
+  "payload": {
+    "sent": 34,
+    "received": 18,
+    "declined": 4,
+    "awaiting": 7,
+    "expired": 5
+  }
+}
+
+###
+
+# 7. Expected HTTP 200
+POST {{base}}/v1/actions/rank-watch-intake-offers
+Content-Type: application/json
+
+{
+  "scope": "old-watch-counter",
+  "at": 110,
+  "receipt": "result-1",
+  "district": "old-quarter",
+  "movement": "manual",
+  "max_deposit": 50,
+  "quantity": 1
+}

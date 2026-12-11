@@ -1,0 +1,302 @@
+[
+  {
+    "action": "stage-watch-intake-offers",
+    "data": {
+      "name": "opening-edition",
+      "baseline": "general-estimate",
+      "ttl": 90,
+      "budget": 175,
+      "min_sample": 1,
+      "scope_floor": 1,
+      "holdout_bp": 0,
+      "entries": [
+        {
+          "key": "general-estimate",
+          "label": "general-estimate public output",
+          "skills": [
+            "manual",
+            "quartz"
+          ],
+          "shop": "barrel-lane",
+          "deposit": 20,
+          "slots": 3
+        },
+        {
+          "key": "spring-specialist",
+          "label": "spring-specialist public output",
+          "skills": [
+            "manual"
+          ],
+          "shop": "clock-alley",
+          "deposit": 30,
+          "slots": 5
+        },
+        {
+          "key": "partial-row"
+        }
+      ]
+    },
+    "expect": {
+      "edition": 1,
+      "accepted": 2
+    }
+  },
+  {
+    "action": "publish-intake-offers",
+    "data": {
+      "edition": 1,
+      "epoch": 0,
+      "at": 80
+    },
+    "expect": {
+      "edition": 1,
+      "epoch": 1
+    }
+  },
+  {
+    "action": "bind-receiving-register",
+    "data": {
+      "scope": "old-watch-counter",
+      "key": "general-estimate",
+      "expected_generation": 0,
+      "at": 90
+    },
+    "expect": {
+      "generation": 1
+    }
+  },
+  {
+    "action": "import-estimate-cohorts",
+    "data": {
+      "scope": "old-watch-counter",
+      "key": "general-estimate",
+      "generation": 1,
+      "sequence": 1,
+      "schema": 1,
+      "at": 100,
+      "payload": {
+        "sent": 23,
+        "received": 9,
+        "declined": 8
+      }
+    },
+    "expect": {
+      "recorded": "usable"
+    }
+  },
+  {
+    "action": "bind-receiving-register",
+    "data": {
+      "scope": "old-watch-counter",
+      "key": "spring-specialist",
+      "expected_generation": 0,
+      "at": 90
+    },
+    "expect": {
+      "generation": 1
+    }
+  },
+  {
+    "action": "import-estimate-cohorts",
+    "data": {
+      "scope": "old-watch-counter",
+      "key": "spring-specialist",
+      "generation": 1,
+      "sequence": 1,
+      "schema": 2,
+      "at": 100,
+      "payload": {
+        "sent": 34,
+        "received": 18,
+        "declined": 4,
+        "awaiting": 7,
+        "expired": 5
+      }
+    },
+    "expect": {
+      "recorded": "usable"
+    }
+  },
+  {
+    "action": "rank-watch-intake-offers",
+    "data": {
+      "scope": "old-watch-counter",
+      "at": 110,
+      "receipt": "result-1",
+      "district": "old-quarter",
+      "movement": "manual",
+      "max_deposit": 50,
+      "quantity": 1
+    },
+    "expect": {
+      "selected": "spring-specialist",
+      "epoch": 1
+    }
+  },
+  {
+    "action": "record-watch-arrival",
+    "data": {
+      "receipt": "result-1",
+      "event": "feedback-1",
+      "at": 112,
+      "received": 113,
+      "label": "watch_received"
+    },
+    "expect": {
+      "recorded": true,
+      "item": "spring-specialist"
+    }
+  },
+  {
+    "action": "import-estimate-cohorts",
+    "data": {
+      "scope": "old-watch-counter",
+      "key": "spring-specialist",
+      "generation": 1,
+      "sequence": 2,
+      "schema": 2,
+      "at": 120,
+      "payload": {
+        "sent": 34,
+        "received": 18,
+        "declined": 4,
+        "awaiting": 12,
+        "expired": 5
+      }
+    },
+    "expect": {
+      "recorded": "usable"
+    }
+  },
+  {
+    "action": "diagnose-current-inputs",
+    "data": {
+      "scope": "old-watch-counter",
+      "at": 121,
+      "receipt": "degraded",
+      "district": "old-quarter",
+      "movement": "manual",
+      "max_deposit": 50,
+      "quantity": 1
+    },
+    "expect": {
+      "violations": 1,
+      "findings": [
+        {
+          "key": "spring-specialist",
+          "causes": [
+            "cohort_partition"
+          ],
+          "generation": 1,
+          "sequence": 2,
+          "state": "fresh",
+          "observed_at": 120
+        }
+      ]
+    }
+  },
+  {
+    "action": "rank-watch-intake-offers",
+    "data": {
+      "scope": "old-watch-counter",
+      "at": 121,
+      "receipt": "degraded",
+      "district": "old-quarter",
+      "movement": "manual",
+      "max_deposit": 50,
+      "quantity": 1
+    },
+    "expect": {
+      "selected": "general-estimate"
+    }
+  },
+  {
+    "action": "compare-receipt-inputs",
+    "data": {
+      "receipt": "result-1",
+      "at": 121
+    },
+    "expect": {
+      "repeatable_inputs": false
+    }
+  },
+  {
+    "action": "import-estimate-cohorts",
+    "data": {
+      "scope": "old-watch-counter",
+      "key": "spring-specialist",
+      "generation": 1,
+      "sequence": 3,
+      "schema": 2,
+      "at": 122,
+      "payload": {
+        "sent": 34,
+        "received": 18,
+        "declined": 4,
+        "awaiting": 7,
+        "expired": 5
+      }
+    },
+    "expect": {
+      "recorded": "usable"
+    }
+  },
+  {
+    "action": "diagnose-current-inputs",
+    "data": {
+      "scope": "old-watch-counter",
+      "at": 123,
+      "receipt": "recovered",
+      "district": "old-quarter",
+      "movement": "manual",
+      "max_deposit": 50,
+      "quantity": 1
+    },
+    "expect": {
+      "violations": 0,
+      "findings": []
+    }
+  },
+  {
+    "action": "rank-watch-intake-offers",
+    "data": {
+      "scope": "old-watch-counter",
+      "at": 123,
+      "receipt": "recovered",
+      "district": "old-quarter",
+      "movement": "manual",
+      "max_deposit": 50,
+      "quantity": 1
+    },
+    "expect": {
+      "selected": "spring-specialist"
+    }
+  },
+  {
+    "action": "import-estimate-cohorts",
+    "data": {
+      "scope": "old-watch-counter",
+      "key": "spring-specialist",
+      "generation": 1,
+      "sequence": 4,
+      "schema": 2,
+      "at": 121,
+      "payload": {
+        "sent": 34,
+        "received": 18,
+        "declined": 4,
+        "awaiting": 7,
+        "expired": 5
+      }
+    },
+    "error": 409
+  },
+  {
+    "action": "sample-outcomes",
+    "data": {
+      "scope": "old-watch-counter",
+      "epoch": 1,
+      "at": 129
+    }
+  }
+]

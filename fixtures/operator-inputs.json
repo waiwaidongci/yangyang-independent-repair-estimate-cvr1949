@@ -1,0 +1,80 @@
+{
+  "edition": {
+    "name": "opening-edition",
+    "baseline": "general-estimate",
+    "ttl": 90,
+    "budget": 175,
+    "min_sample": 1,
+    "scope_floor": 1,
+    "holdout_bp": 0,
+    "entries": [
+      {
+        "key": "general-estimate",
+        "label": "general-estimate public output",
+        "skills": [
+          "manual",
+          "quartz"
+        ],
+        "shop": "barrel-lane",
+        "deposit": 20,
+        "slots": 3
+      },
+      {
+        "key": "spring-specialist",
+        "label": "spring-specialist public output",
+        "skills": [
+          "manual"
+        ],
+        "shop": "clock-alley",
+        "deposit": 30,
+        "slots": 5
+      },
+      {
+        "key": "partial-row"
+      }
+    ]
+  },
+  "observations": [
+    {
+      "scope": "old-watch-counter",
+      "key": "general-estimate",
+      "generation": 1,
+      "sequence": 1,
+      "schema": 1,
+      "at": 100,
+      "payload": {
+        "sent": 23,
+        "received": 9,
+        "declined": 8
+      }
+    },
+    {
+      "scope": "old-watch-counter",
+      "key": "spring-specialist",
+      "generation": 1,
+      "sequence": 1,
+      "schema": 2,
+      "at": 100,
+      "payload": {
+        "sent": 34,
+        "received": 18,
+        "declined": 4,
+        "awaiting": 7,
+        "expired": 5
+      }
+    }
+  ],
+  "request": {
+    "scope": "old-watch-counter",
+    "at": 110,
+    "receipt": "result-1",
+    "district": "old-quarter",
+    "movement": "manual",
+    "max_deposit": 50,
+    "quantity": 1
+  },
+  "disagreement": {
+    "awaiting": 12
+  },
+  "expected_cause": "cohort_partition"
+}
